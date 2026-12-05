@@ -1,0 +1,26 @@
+[project]
+name = "finnacledesk"
+version = "1.0.0"
+description = "FinnacleDesk Module 1 - AI-powered employee service desk"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "google-genai",
+    "langsmith",
+    "python-dotenv",
+    "tenacity",
+    "httpx",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+# One short line per failure, so a student sees what is missing, not a page of tracebacks
+addopts = "--tb=line -q --show-capture=no"
+markers = ["live: calls the real Gemini API with your key; skipped unless RUN_LIVE=1"]

@@ -1,0 +1,11 @@
+employee_id,name,department,title,grade,notice_category,location,join_date
+E012,Rohan Gupta,Engineering,Senior Software Engineer,3,Senior Engineers and Team Leads,Mumbai,2020-02-10
+E013,Sneha Patil,Engineering,Software Engineer,2,Software Engineers and Analysts,Mumbai,2022-06-13
+E014,Aditya Verma,Engineering,Software Engineer,2,Software Engineers and Analysts,Mumbai,2022-09-19
+E015,Ishaan Malhotra,Engineering,Junior Software Engineer,1,Junior Engineers and Analysts,Mumbai,2024-07-15
+E016,Pooja Nair,Engineering,Software Engineer,2,Software Engineers and Analysts,Mumbai,2021-03-08
+E017,Karan Bose,Engineering,Software Engineer,2,Software Engineers and Analysts,Pune,2023-10-02
+E018,Tanvi Shah,Engineering,Engineering Intern,1,Interns and trainees,Mumbai,2026-07-01
+E033,Megha Sinha,Operations,Operations Analyst,2,Software Engineers and Analysts,Mumbai,2021-07-19
+E036,Nikhil Jain,Customer Support,Support Analyst,1,Junior Engineers and Analysts,Pune,2023-06-05
+E037,Swati Pandey,Customer Support,Support Analyst,1,Probationary employees,Pune,2026-11-16
