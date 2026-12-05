@@ -67,7 +67,45 @@ def search(question: str) -> List[dict]:
     with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
     from 0 to 1, which is 1 minus the cosine distance Chroma returns.
     """
-    raise NotImplementedError("Module 2: fill in search()")
+    # Embed the question using the given helper
+    embedding = embed_question(question)
+    
+    # Open the Chroma collection using the given helper
+    collection = open_collection()
+    
+    # Query the collection for the TOP_K closest passages
+    results = collection.query(
+        query_embeddings=[embedding],
+        n_results=TOP_K
+    )
+    
+    # Extract parallel lists from results
+    ids = results['ids'][0]
+    distances = results['distances'][0]
+    metadatas = results['metadatas'][0]
+    
+    # Build passages list
+    passages = []
+    for i in range(len(ids)):
+        rule_id = ids[i]
+        metadata = metadatas[i]
+        distance = distances[i]
+        
+        # Calculate score: 1 - distance, clamped to [0, 1]
+        score = max(0, min(1, 1 - distance))
+        
+        # Build passage dict
+        passage = {
+            "rule_id": rule_id,
+            "title": metadata["title"],
+            "text": metadata["text"],
+            "source": metadata["source"],
+            "score": score
+        }
+        
+        passages.append(passage)
+    
+    return passages
 
 
 def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
@@ -76,4 +114,19 @@ def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
     A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
     never shows it as a source.
     """
-    raise NotImplementedError("Module 2: fill in found_rule_ids()")
+    # Build set of valid rule IDs from passages
+    valid_ids = {p["rule_id"] for p in passages}
+    
+    # Find all rule IDs mentioned in the reply
+    matches = RULE_ID.findall(reply)
+    
+    # Filter to keep only first occurrence of each valid ID
+    result = []
+    seen = set()
+    
+    for match in matches:
+        if match not in seen and match in valid_ids:
+            result.append(match)
+            seen.add(match)
+    
+    return result

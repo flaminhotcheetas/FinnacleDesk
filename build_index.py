@@ -98,7 +98,51 @@ def split_into_rules(text: str) -> list[dict]:
     Return a list of dicts, in handbook order, each with:
     rule_id, title, text, and full_content = f"{rule_id} {title}\n\n{text}" (the text that is embedded).
     """
-    raise NotImplementedError("Module 2: fill in split_into_rules()")
+    # Find all rule headings using the given pattern
+    matches = list(RULE_ID_PATTERN.finditer(text))
+    
+    if not matches:
+        return []
+    
+    rules = []
+    
+    for i, match in enumerate(matches):
+        # Extract rule_id and title from the regex groups
+        rule_id = match.group(1)
+        title = match.group(2)
+        
+        # Find where the rule's text starts (after the heading line)
+        text_start = match.end()
+        # Skip to end of line if not already there
+        newline_pos = text.find('\n', text_start)
+        if newline_pos != -1:
+            text_start = newline_pos + 1
+        
+        # Find where the rule's text ends (start of next heading or end of file)
+        if i + 1 < len(matches):
+            text_end = matches[i + 1].start()
+        else:
+            text_end = len(text)
+        
+        # Extract and strip the rule's text
+        rule_text = text[text_start:text_end].strip()
+        
+        # If text is empty or whitespace-only, raise an error (malformed handbook)
+        if not rule_text:
+            raise ValueError(f"Rule {rule_id} has no text content (malformed handbook)")
+        
+        # Build full_content for embedding
+        full_content = f"{rule_id} {title}\n\n{rule_text}"
+        
+        # Add rule dict to results
+        rules.append({
+            "rule_id": rule_id,
+            "title": title,
+            "text": rule_text,
+            "full_content": full_content
+        })
+    
+    return rules
 
 
 @traceable(run_type="llm", name="embed_passages")

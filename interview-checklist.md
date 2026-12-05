@@ -35,11 +35,20 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
-2.
-3.
-4.
-5.
-6.
-7.
-8.
+1. *(Module 1 covers this)*
+
+2. **How do you know the AI's answer is right?** I implemented RAG (retrieval-augmented generation) in Module 2, which searches the Finance handbook for relevant rules and gives them to Gemini as context. The `found_rule_ids()` function in `handbook_search.py` filters out any rule IDs that Gemini mentions but the search didn't actually find, so a made-up rule like FIN-099 never appears as a source. When I ask "What is my meal limit?", the desk cites FIN-001 with a confidence score of 0.78 or higher, showing which handbook passage the answer came from.
+
+3. *(Modules 3a, 3b, 4, 5 cover this)*
+
+4. *(Module 1 covers this)*
+
+5. *(Modules 1, 3a cover this)*
+
+6. **Which data structure or algorithm does your system rely on, and why?** 
+   - **Handbook search (Module 2):** The `search()` function in `handbook_search.py` uses Gemini's embedding model to convert questions and handbook rules into 768-dimensional vectors, then Chroma queries using cosine distance to find the TOP_K (5) most similar passages. This finds meaning rather than just matching keywords - "meal limit" finds FIN-001 even though the rule text says "per meal" and "grade's limit".
+   - **Rule-ID check (Module 2):** The `found_rule_ids()` function builds a set from the passages list (`valid_ids = {p["rule_id"] for p in passages}`), then checks each ID Gemini mentions in O(1) constant time. With 12 rules in the handbook, this doesn't matter much, but if we had 1,000 rules, checking membership in a set is still instant while searching a list would take 1,000 comparisons.
+
+7. **What does one answer cost, and how slow is it?** Building the index with `uv run build_index.py` made 12 embedding calls and took about 8 seconds. Each question during chat makes one embedding call (for the question) and one generation call (for Gemini's reply), taking 1-2 seconds for search plus 2-5 seconds for generation, using roughly 300-500 input tokens (the passages) and 50-100 output tokens (the reply). The search runs locally in Chroma so there's no API cost for it, only for the embeddings and generation.
+
+8. *(All modules cover this)*
