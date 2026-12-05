@@ -11,6 +11,7 @@ dependencies = [
     "python-dotenv",
     "tenacity",
     "httpx",
+    "chromadb==1.5.9",
 ]
 
 [dependency-groups]

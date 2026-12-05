@@ -206,6 +206,18 @@ def check_handler_function():
         return False
 
 
+def check_handbook_index():
+    """Check that ChromaDB handbook index exists (Module 2)."""
+    index_path = Path("chroma_data")
+    
+    if index_path.exists() and index_path.is_dir():
+        print("PASS: Handbook index exists")
+        return True
+    else:
+        print("FAIL: Handbook index not found. Run: uv run build_index.py")
+        return False
+
+
 def main():
     """Run all checks and report results."""
     checks = [
@@ -216,12 +228,13 @@ def main():
         ("Gemini API", check_gemini_api),
         ("LangSmith Tracing", check_langsmith_tracing),
         ("Handler Function", check_handler_function),
+        ("Handbook Index (Module 2)", check_handbook_index),
     ]
     
     results = []
     
     print("=" * 60)
-    print("FinnacleDesk Module 1 - Setup Verification")
+    print("FinnacleDesk - Setup Verification")
     print("=" * 60)
     print()
     

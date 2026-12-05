@@ -23,6 +23,11 @@ env/
 # UV cache
 .uv/
 
+# ChromaDB index (Module 2)
+chroma_data/
+chroma.sqlite3
+*.parquet
+
 # IDE
 .vscode/
 .idea/

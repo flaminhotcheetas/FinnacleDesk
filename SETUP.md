@@ -1,4 +1,4 @@
-# FinnacleDesk Module 1 - Setup Instructions
+# FinnacleDesk - Setup Instructions
 
 Follow these steps to set up and run FinnacleDesk on your machine.
 
@@ -141,6 +141,117 @@ Once FinnacleDesk is running:
 1. Try asking various questions to test the AI responses
 2. Check the LangSmith dashboard to see trace data: https://smith.langchain.com
 3. Look at the "steps" and "usage" information displayed under each response
+
+---
+
+## Module 2: Handbook Search with Citations
+
+Module 2 adds the ability to answer questions from the FinWorks Finance handbook with verified citations.
+
+### Prerequisites
+
+Module 1 must be fully set up and working before proceeding with Module 2.
+
+### Additional Setup for Module 2
+
+#### 11. Build the handbook index
+
+Before using handbook search, you need to build the vector index:
+
+```bash
+uv run build_index.py
+```
+
+**What this does:**
+- Downloads the latest FinWorks Finance Policy from Google Docs
+- Saves it as `handbook/finance-policy.md`
+- Splits the handbook into rule-based passages
+- Generates embeddings using Gemini
+- Stores the vector index in `chroma_data/`
+
+**This only needs to be done once.** The index is saved to disk and reused on subsequent starts.
+
+**Expected output:**
+```
+Building Finance Handbook Index
+Downloaded handbook: XXXXX characters
+Saved handbook to: handbook/finance-policy.md
+Split handbook into XX rules
+Generating embeddings for XX passages...
+Stored XX passages in ChromaDB collection 'finance_handbook'
+✓ Index building complete!
+```
+
+**If the download fails:** The script will use the existing local copy of the handbook if present.
+
+#### 12. Verify Module 2 setup
+
+Run the check script to verify everything is configured correctly:
+
+```bash
+uv run check.py
+```
+
+You should now see **8 checks** including:
+- Handbook Index (Module 2) - **PASS**
+
+#### 13. Test handbook search
+
+Try asking a question that the handbook covers:
+
+```bash
+uv run ask.py "What is my meal limit?" --as E012
+```
+
+**Expected behavior:**
+- The answer cites a rule ID (e.g., FIN-001)
+- The response includes `citations` with passage details
+- The response includes `confidence` score
+- Steps show "Searched the handbook" before the AI call
+
+Try a question that is not about FinWorks Finance:
+
+```bash
+uv run ask.py "Who won the cricket match yesterday?" --as E012
+```
+
+**Expected behavior:**
+- The answer says the desk only handles Finance policy questions from the FinWorks handbook and that this question is outside its scope
+- It does not send you to the Finance team
+- No source is shown
+
+### Rebuilding the Index
+
+If the handbook is updated, rebuild the index:
+
+```bash
+uv run build_index.py
+```
+
+The script will download the latest version and rebuild the index from scratch.
+
+### Module 2 Troubleshooting
+
+#### "FAIL: Handbook index not found"
+- Run `uv run build_index.py` to build the index
+- Check that `chroma_data/` directory was created
+
+#### "Failed to download handbook"
+- Check your internet connection
+- The script will use the existing local copy if present
+- Manual workaround: Place the handbook at `handbook/finance-policy.md`
+
+#### No citations in responses
+- Verify the index exists: `uv run check.py`
+- Check server startup logs for index warnings
+- Rebuild the index: `uv run build_index.py`
+
+#### "ChromaDB index not found" warning at startup
+- This is informational only - the server will still start
+- Run `uv run build_index.py` to build the index
+- Handbook search will be enabled after building
+
+---
 
 ## Stopping the Server
 
